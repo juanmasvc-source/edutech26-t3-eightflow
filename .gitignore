@@ -1,0 +1,25 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+
+# n8n (datos locales y credenciales)
+.n8n/
+
+# Dependencias y temporales
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+*.log
+tmp/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json

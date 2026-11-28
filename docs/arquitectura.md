@@ -66,6 +66,8 @@ flowchart TD
 | Tesorera | Aprueba o rechaza cada pago con los botones de Telegram | — |
 | Google Sheets | Guarda familias, cuotas, pagos y configuración | — |
 
+El aviso con botones llega a un chat fijo de Telegram que hace de panel de tesorería en la demo; es intencional y el valor no se publica (en el repo, `<TELEGRAM_CHAT_ID_TESORERA>`).
+
 ## Estados
 
 | Hoja | Estados que usan los workflows |

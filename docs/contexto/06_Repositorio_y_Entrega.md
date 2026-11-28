@@ -34,11 +34,14 @@ edutech26-t3-eightflow/
 - Nunca subir claves, tokens ni contraseñas. Usar `.env` y `.gitignore`.
 
 ## 4. Cómo entregar (antes del sábado 14:00)
+Como `main` está protegido (solo Pull Request), no se hace `git push origin main`:
+1. Fusionar en `main` el último Pull Request con todo lo de la entrega.
+2. Actualizar la copia local y crear y subir solo el tag:
 ```
-git add .
-git commit -m "release: entrega final hackathon edutech 2026"
+git checkout main
+git pull
 git tag entrega
-git push origin main --tags
+git push origin entrega
 ```
 Luego, en la plataforma, pestaña **Entregar proyecto**:
 - Confirmar la URL del repositorio.

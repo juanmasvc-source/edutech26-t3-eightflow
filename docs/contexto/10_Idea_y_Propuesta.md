@@ -64,9 +64,9 @@ WhatsApp Business real; conciliación contra extracto o API del banco; varios co
 - **Base de datos:** Google Sheets (hojas `familias`, `cuotas`, `pagos`, `config`; esquema en `data/README.md`).
 - **IA en el producto:** OpenAI `gpt-4o-mini` vía HTTP Request (lectura y redacción). Reemplaza a Gemini, que se usó solo en el WF1 descartado.
 - **Decisión final del pago:** humana, con botones en Telegram.
+- **Panel de tesorería:** el aviso con botones llega a un chat fijo de Telegram que hace de panel de tesorería en la demo; es intencional y el valor no se publica (en el repo, `<TELEGRAM_CHAT_ID_TESORERA>`).
 
 ## 9. Pendiente
-- Usar `tesorera_chat_id` de `config` en el aviso a la tesorera (hoy es un valor fijo).
 - Confirmar si A debe leer el mismo documento de Google Sheets que B y C.
 - Probar `gpt-4.1-nano` con comprobantes sintéticos.
 - Origen de las reglas de acuerdos de pago (el dataset no las trae).

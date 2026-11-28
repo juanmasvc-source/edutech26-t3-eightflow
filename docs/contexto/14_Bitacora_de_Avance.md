@@ -1,6 +1,6 @@
 # 14 · Bitácora de avance y estado actual
 
-> **Documento vivo. Fuente de verdad: este archivo dentro del repo (`docs/contexto/`); el PDF del Drive es solo una copia.** Se actualiza con cada avance. **Última actualización: viernes 27 de noviembre de 2026, 19:55 (hora de Ecuador).** Una IA o persona nueva debe leer primero el 00 y después este documento para saber en qué punto estamos. Solo registra lo que el equipo ha informado; lo no confirmado se marca así.
+> **Documento vivo. Fuente de verdad: este archivo dentro del repo (`docs/contexto/`); el PDF del Drive es solo una copia.** Se actualiza con cada avance. **Última actualización: viernes 27 de noviembre de 2026, 22:24 (hora de Ecuador).** Una IA o persona nueva debe leer primero el 00 y después este documento para saber en qué punto estamos. Solo registra lo que el equipo ha informado; lo no confirmado se marca así.
 
 ## 1. Estado actual (resumen)
 - **Fase:** hackathon en curso. Hacking de viernes 17:00 a sábado 14:00.
@@ -8,10 +8,14 @@
 - **Repo:** https://github.com/juanmasvc-source/edutech26-t3-eightflow (público, cuenta de Juan Martín).
 - **Canal de entrada de la demo:** Telegram (WhatsApp queda como escalabilidad).
 - **Checkpoint 1:** README y archivos obligatorios subidos; la plataforma solo marca como faltante `n8n/*.json`. La confirmación del checkpoint la da la mesa técnica (sigue "Pendiente" en la plataforma).
-- **Siguiente paso:** crear el bot de Telegram y construir el primer workflow de n8n (conciliación). Guía paso a paso con prompts para Claude Code.
+- **Avance técnico:** bot de Telegram conectado a n8n Cloud y WF1 exportado en `n8n/wf1_conciliacion.json`; lee un comprobante sintético con Google Gemini. Aún no verifica ni registra pagos.
+- **Siguiente paso:** reglas de verificación en n8n.
 
 ## Siguiente paso exacto
-Crear el bot de Telegram con @BotFather (token guardado fuera del repo), crear la cuenta de n8n y conectar el bot; meta de la noche: una foto llega al bot, n8n la recibe y responde "recibido". Luego: modelo de visión, reglas de verificación y registro de pagos.
+Crear las reglas de verificación en n8n, después del nodo Code de WF1 (`n8n/wf1_conciliacion.json`), cargando el dataset de pensiones (`pensiones.csv`):
+1. Monto contra la pensión.
+2. Referencia repetida.
+3. Confianza.
 
 ## 2. Hecho hasta ahora
 | Hora (vie 27) | Avance |
@@ -28,6 +32,9 @@ Crear el bot de Telegram con @BotFather (token guardado fuera del repo), crear l
 | 18:55 | La plataforma mostraba todo presente salvo `n8n/*.json` |
 | ~19:00 | Se realizó una entrevista a un mentor (MENTOR-01); resumen en el documento 10 |
 | 19:40 a 19:55 | Documentos actualizados con Telegram, repo real y entrevista; bitácora creada; contexto movido al repo con `AGENTS.md` |
+| 22:24 | Bot de Telegram creado y conectado a n8n Cloud |
+| 22:24 | Workflow WF1: Telegram Trigger, Get a file, Analyze an image (Gemini) y nodo Code que convierte la respuesta en campos (monto, fecha, referencia, banco, titular, confianza); termina respondiendo "Recibido" por Telegram. Exportado a `n8n/wf1_conciliacion.json` sin identificadores de la instancia |
+| 22:24 | Probado con un comprobante sintético: lectura correcta |
 
 ## 3. Decisiones tomadas
 | Decisión | Detalle |
@@ -35,14 +42,16 @@ Crear el bot de Telegram con @BotFather (token guardado fuera del repo), crear l
 | Track | T3, soluciones comerciales y administrativas |
 | Idea | Conciliación de comprobantes con visión + cobranza adaptativa; la IA lee, reglas en código deciden |
 | Canal | Telegram en la demo; WhatsApp como escalabilidad |
+| Modelo de visión | Google Gemini (plan gratuito, nodo "Analyze image") en vez de Claude; Claude queda solo como asistente de construcción. Las decisiones siguen siendo de reglas en código |
+| Modelo para mensajes de cobranza | Por definir |
 | Dashboard | Incluido; prioridad: cola de revisión, resumen del día y mora |
 | Repo | `edutech26-t3-eightflow`, público, en la cuenta de Juan Martín; los tres compañeros como colaboradores |
 | Entrevista | Opcional según la organización; se hizo una a un mentor, como evidencia general |
 | Documentos | Los 00 al 14 son el contexto oficial; los pendientes están marcados en el 00 |
 
 ## 4. Pendiente
-- Confirmar que la sección "Entrevista de campo" quedó en el README del repo (no verificado).
-- Bot de Telegram y primer workflow de n8n exportado a `n8n/`.
+- Reglas de verificación y registro de pagos en n8n.
+- Definir el modelo que redactará los mensajes de cobranza.
 - Comprobantes de prueba sintéticos y canal de contacto / reglas de acuerdos sintéticos (el dataset no los trae).
 - Definir la pila técnica de almacenamiento, servicio de reglas y dashboard.
 - Reparto de tareas por integrante y línea de tiempo hasta el sábado.
@@ -65,5 +74,6 @@ Crear el bot de Telegram con @BotFather (token guardado fuera del repo), crear l
 - Cada integrante que construye hace commits con su propia cuenta (mismo correo que en GitHub).
 
 ## 7. Historial de cambios de este documento
+- 22:24 (vie 27): WF1 y prueba de lectura; cambio del modelo de visión a Gemini; entrevista confirmada en el README (commit `3ddbc49`); nuevo siguiente paso.
 - 19:50 (vie 27): creación.
 - 19:55 (vie 27): se añade "Siguiente paso exacto" y se mueve la fuente de verdad al repo (`docs/contexto/`, con `AGENTS.md` para traspaso entre agentes).

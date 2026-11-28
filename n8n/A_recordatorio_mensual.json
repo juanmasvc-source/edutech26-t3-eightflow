@@ -1,0 +1,301 @@
+{
+  "name": "A - Recordatorio mensual",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "bcea88de-ef90-4620-a139-86b2c318fc25",
+      "name": "Botón demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "2128a892-eadc-4d81-be58-d01221b25a5b",
+      "name": "Todos los días 8:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deja pasar solo el primer día hábil del mes (lunes a viernes)\nconst h = new Date();\nconst d = h.getDate(), dow = h.getDay();\nconst esPrimero = dow >= 1 && dow <= 5 && (d === 1 || (dow === 1 && d <= 3));\nreturn esPrimero ? $input.all() : [];"
+      },
+      "id": "e3980912-e171-450d-b864-b667269b56e3",
+      "name": "¿Primer día hábil?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "cuotas",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "405ddc7f-d0a0-4110-b73f-d60b2ca77a25",
+      "name": "Leer cuotas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        96
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "familias",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "e5edec8a-bb1d-407c-96a8-1da9782e6cdc",
+      "name": "Leer familias",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        656,
+        96
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "config",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "32f47973-a969-49b9-b266-948bf63e9efa",
+      "name": "Leer config",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        96
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Acepta 2026-10-03, 3/10/2026 o número de serie de Sheets\nconst parseFecha = (v) => {\n  if (typeof v === 'number') return new Date(Date.UTC(1899, 11, 30) + v * 86400000);\n  const s = String(v).trim();\n  let m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));\n  m = s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));\n  return new Date(NaN);\n};\n\nconst DIA = 86400000;\nconst ahora = new Date();\nconst hoy = Date.UTC(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());\nconst cuotas = $('Leer cuotas').all().map(i => i.json);\nconst familias = $('Leer familias').all().map(i => i.json);\nconst config = Object.fromEntries($('Leer config').all().map(i => [i.json.clave, i.json.valor]));\nconst salida = [];\nfor (const f of familias) {\n  if (!String(f.chat_id ?? '').trim()) continue; // sin chat_id el bot no puede escribirle\n  const pend = cuotas.filter(c => String(c.id_familia).trim() === String(f.id_familia).trim() && String(c.estado).trim().toLowerCase() === 'pendiente');\n  if (!pend.length) continue;\n  const conDias = pend.map(c => ({ ...c, dias: Math.round((hoy - parseFecha(c.fecha_vence)) / DIA) }));\n  const maxAtraso = Math.max(...conDias.map(c => c.dias));\n  let caso, lista;\n  if (maxAtraso > 30) caso = 'atraso_largo';\n  else if (maxAtraso >= 1) caso = 'atraso_corto';\n  else if (maxAtraso >= -7) caso = 'por_vencer';\n  else continue;\n  if (caso === 'por_vencer') lista = conDias.filter(c => c.dias >= -7);\n  else lista = conDias.filter(c => c.dias >= 1);\n  salida.push({ json: {\n    id_familia: f.id_familia, chat_id: String(f.chat_id), representante: f.representante,\n    estudiante: f.estudiante, caso, dias_atraso: Math.max(maxAtraso, 0),\n    meses: lista.map(c => c.mes).join(', '),\n    total: lista.reduce((s, c) => s + Number(c.valor), 0),\n    fecha_vence: lista[0].fecha_vence,\n    banco: config.banco, cuenta: config.cuenta, titular: config.titular, colegio: config.colegio,\n  } });\n}\nreturn salida;\n"
+      },
+      "id": "5d899055-87d8-46cc-911f-0db08135522e",
+      "name": "Calcular casos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.4, messages: [ { role: 'system', content: 'Eres el asistente de tesorer\\u00eda de un colegio en Ecuador. Escribe UN mensaje de Telegram para el representante, en espa\\u00f1ol, c\\u00e1lido y respetuoso, de m\\u00e1ximo 400 caracteres, sin emojis excesivos. Usa los datos que te doy. Seg\\u00fan el campo caso: por_vencer = recordatorio amable de la pr\\u00f3xima pensi\\u00f3n con valor y fecha; atraso_corto = indicar el valor pendiente y los meses, los datos de la cuenta, y que puede responder con la foto del comprobante; atraso_largo = indicar el valor pendiente con empat\\u00eda e invitar a conversar con tesorer\\u00eda para un acuerdo de pago, y que tambi\\u00e9n puede enviar la foto del comprobante. PROHIBIDO mencionar ex\\u00e1menes, notas, matr\\u00edcula o cualquier consecuencia para el estudiante. Escr\\u00edbele al representante, nunca al estudiante. Responde solo con el texto del mensaje.' }, { role: 'user', content: JSON.stringify($json) } ] }) }}",
+        "options": {}
+      },
+      "id": "d77e3852-7937-49f8-8854-504d849f4c63",
+      "name": "LLM redacta mensaje",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        96
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "<CREDENCIAL_OPENAI>",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Calcular casos').item.json.chat_id }}",
+        "text": "={{ $json.choices[0].message.content }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f1618535-d28c-49b6-a7ee-63a6494d5fb7",
+      "name": "Enviar recordatorio",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1536,
+        96
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENCIAL_TELEGRAM>",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Botón demo": {
+      "main": [
+        [
+          {
+            "node": "Leer cuotas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todos los días 8:00": {
+      "main": [
+        [
+          {
+            "node": "¿Primer día hábil?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Primer día hábil?": {
+      "main": [
+        [
+          {
+            "node": "Leer cuotas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer cuotas": {
+      "main": [
+        [
+          {
+            "node": "Leer familias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer familias": {
+      "main": [
+        [
+          {
+            "node": "Leer config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer config": {
+      "main": [
+        [
+          {
+            "node": "Calcular casos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular casos": {
+      "main": [
+        [
+          {
+            "node": "LLM redacta mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM redacta mensaje": {
+      "main": [
+        [
+          {
+            "node": "Enviar recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  },
+  "nodeGroups": [],
+  "tags": []
+}

@@ -1,0 +1,1193 @@
+{
+  "name": "B-mensajes entrantes",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {
+          "download": true,
+          "imageSize": "large"
+        }
+      },
+      "id": "67658e96-9809-4e89-99ea-b058a6a0b594",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        400
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENCIAL_TELEGRAM>",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "24043a6f-e334-4746-a7e8-668064ca44cd",
+                    "leftValue": "={{ $json.callback_query }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "botón"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1394cf48-9dcb-47f5-83bf-ed95f5e39e08",
+                    "leftValue": "={{ $json.message.photo }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "array",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "foto"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "otro"
+        }
+      },
+      "id": "1e8fe304-5ede-4a89-9dbf-0b3ed0ef9bd9",
+      "name": "Switch: ¿qué llegó?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        224,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const cq = $json.callback_query;\nconst [accion, id_pago] = String(cq.data).split('|');\nreturn { json: { accion, id_pago, query_id: cq.id, tesorera_chat: String(cq.message.chat.id) } };"
+      },
+      "id": "954eb744-7762-4ab9-889d-48b6e224ac22",
+      "name": "Leer botón",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "pagos",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_pago",
+              "lookupValue": "={{ $json.id_pago }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "48d2d5be-c7ed-4903-9f3e-802873ecc438",
+      "name": "Buscar pago",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        656,
+        80
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $('Leer botón').first().json;\nconst p = $input.first().json;\nif (!p || !p.id_pago) return [{ json: { ...b, procesar: false, msg_tesorera: `No encontré el pago ${b.id_pago}.` } }];\nif (String(p.estado).trim().toLowerCase() !== 'por verificar') return [{ json: { ...b, procesar: false, msg_tesorera: `El pago ${p.id_pago} ya estaba ${p.estado}.` } }];\nconst ok = b.accion === 'aprobar';\nreturn [{ json: {\n  ...b, procesar: true, id_cuota: p.id_cuota, chat_padre: String(p.chat_id), monto: p.monto,\n  estado_pago: ok ? 'aprobado' : 'rechazado', estado_cuota: ok ? 'pagada' : 'pendiente',\n  msg_padre: ok ? `Tu pago de USD ${p.monto} fue aprobado. ¡Gracias!` : `No pudimos validar tu comprobante de USD ${p.monto}. Tesorería se comunicará contigo.`,\n  msg_tesorera: `Listo: pago ${p.id_pago} ${ok ? 'aprobado' : 'rechazado'}.`,\n} }];\n"
+      },
+      "id": "7f3bbf81-b010-4b91-9996-c1e902c9249c",
+      "name": "Preparar respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $json.query_id }}",
+        "additionalFields": {
+          "text": "Registrado"
+        }
+      },
+      "id": "518ce350-7b63-4120-9f6b-1bc896e06221",
+      "name": "Responder al botón",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        96
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENCIAL_TELEGRAM>",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7b47e953-3f99-445e-ac1d-1d22c1a751db",
+              "leftValue": "={{ $('Preparar respuesta').item.json.procesar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e484bbc8-20e8-4f8d-9e77-7e888b48d40d",
+      "name": "¿Procesar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "pagos",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_pago": "={{ $('Preparar respuesta').item.json.id_pago }}",
+            "estado": "={{ $('Preparar respuesta').item.json.estado_pago }}"
+          },
+          "matchingColumns": [
+            "id_pago"
+          ],
+          "schema": [
+            {
+              "id": "id_pago",
+              "displayName": "id_pago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cd38a6c8-fea3-48b2-88f3-3ba0647fed3a",
+      "name": "Actualizar pago",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1536,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "cuotas",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_cuota": "={{ $('Preparar respuesta').item.json.id_cuota }}",
+            "estado": "={{ $('Preparar respuesta').item.json.estado_cuota }}"
+          },
+          "matchingColumns": [
+            "id_cuota"
+          ],
+          "schema": [
+            {
+              "id": "id_cuota",
+              "displayName": "id_cuota",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "34bb41cd-deac-46c8-8546-1996d4ece722",
+      "name": "Actualizar cuota",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1760,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Preparar respuesta').item.json.chat_padre }}",
+        "text": "={{ $('Preparar respuesta').item.json.msg_padre }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "24f80a65-c812-4a36-b999-47a3c7add5c6",
+      "name": "Confirmar al padre",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1984,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENCIAL_TELEGRAM>",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Preparar respuesta').item.json.tesorera_chat }}",
+        "text": "={{ $('Preparar respuesta').item.json.msg_tesorera }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "7dbaca8e-f16f-4ffd-87d9-e2a8498986cd",
+      "name": "Confirmar a la tesorera",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2208,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENCIAL_TELEGRAM>",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Preparar respuesta').item.json.tesorera_chat }}",
+        "text": "={{ $('Preparar respuesta').item.json.msg_tesorera }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1bc7358f-37db-4508-bce3-5d4e9dbbab75",
+      "name": "Avisar a la tesorera (ya procesado)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1536,
+        208
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENCIAL_TELEGRAM>",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Convierte la foto descargada por el Telegram Trigger a base64\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nreturn [{ json: { chat_id: String($json.message.chat.id), b64: buf.toString('base64') } }];"
+      },
+      "id": "3b24a57d-5911-414e-a9eb-de0c25de7233",
+      "name": "Preparar imagen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', temperature: 0, response_format: { type: 'json_object' }, messages: [ { role: 'system', content: 'Lees fotos de comprobantes de transferencias o dep\\u00f3sitos bancarios de Ecuador. Responde SOLO un objeto JSON con estas claves: es_comprobante (true o false), monto (n\\u00famero sin s\\u00edmbolo de moneda), fecha (formato AAAA-MM-DD), referencia (el n\\u00famero de comprobante, documento o referencia, como texto), banco (texto). Si un dato no se ve, usa null, los comprobantes de prueba (por ejemplo del Banco Demo) también cuentan: es_comprobante=true.' }, { role: 'user', content: [ { type: 'text', text: 'Lee este comprobante.' }, { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + $json.b64 } } ] } ] }) }}",
+        "options": {}
+      },
+      "id": "027cc9e7-5b5b-4dfa-958d-30c6ad586b6e",
+      "name": "LLM lee comprobante",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        656,
+        400
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "<CREDENCIAL_OPENAI>",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "familias",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "157a2eef-fbad-4601-98c3-771ed9ec74bf",
+      "name": "Leer familias B",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        400
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "cuotas",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "786f717a-cbe0-4110-bb54-c7e49662ce44",
+      "name": "Leer cuotas B",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1104,
+        400
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "pagos",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "efc5dc5f-95af-463c-8368-26bdbdb9871e",
+      "name": "Leer pagos B",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1328,
+        400
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "config",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "f7869557-2e6e-4950-bdf3-3305b3f8f569",
+      "name": "Leer config B",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1536,
+        400
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Acepta 2026-10-03, 3/10/2026 o número de serie de Sheets\nconst parseFecha = (v) => {\n  if (typeof v === 'number') return new Date(Date.UTC(1899, 11, 30) + v * 86400000);\n  const s = String(v).trim();\n  let m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));\n  m = s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));\n  return new Date(NaN);\n};\n\nconst limpiar = v => String(v ?? '').replace(/\\s/g, '');\nlet d = {};\ntry { d = JSON.parse($('LLM lee comprobante').first().json.choices[0].message.content); } catch (e) { d = {}; }\nconst chatId = String($('Telegram Trigger').first().json.message.chat.id);\nconst config = Object.fromEntries($('Leer config B').all().map(i => [i.json.clave, i.json.valor]));\nconst familias = $('Leer familias B').all().map(i => i.json).filter(f => String(f.chat_id).trim() === chatId);\nconst cuotas = $('Leer cuotas B').all().map(i => i.json);\nconst pagos = $('Leer pagos B').all().map(i => i.json);\nconst base = { chat_id: chatId, monto: Number(d.monto) || 0, fecha: d.fecha || '', referencia: limpiar(d.referencia), banco: d.banco || '' };\nconst respuesta = (resultado, mensaje) => [{ json: { ...base, resultado, mensaje } }];\nif (!d.es_comprobante || !base.monto || !base.referencia)\n  return respuesta('no_legible', 'No pude leer bien el comprobante. ¿Puedes enviar una foto más clara, donde se vean el monto y el número de referencia?');\nif (!familias.length)\n  return respuesta('sin_familia', `Este chat todavía no está registrado en el colegio. Comunícate con tesorería y dales este número: ${chatId}`);\nif (pagos.some(p => limpiar(p.referencia) === base.referencia))\n  return respuesta('repetido', `Este comprobante (referencia ${base.referencia}) ya fue enviado antes. Si crees que es un error, escribe a tesorería.`);\nconst ids = familias.map(f => f.id_familia);\nconst pend = cuotas.filter(c => ids.includes(c.id_familia) && String(c.estado).trim().toLowerCase() === 'pendiente')\n  .sort((a, b) => parseFecha(a.fecha_vence) - parseFecha(b.fecha_vence));\nif (!pend.length)\n  return respuesta('sin_deuda', 'Gracias. No tienes cuotas pendientes registradas; tesorería revisará tu comprobante.');\nconst igual = c => Math.abs(Number(c.valor) - base.monto) < 0.01;\nconst cuota = pend.find(igual) || pend[0];\nconst fam = familias.find(f => f.id_familia === cuota.id_familia);\nconst id_pago = 'P' + Date.now().toString().slice(-7);\nreturn [{ json: {\n  ...base, resultado: 'ok', id_pago, id_familia: cuota.id_familia, id_cuota: cuota.id_cuota,\n  mes: cuota.mes, valor_cuota: Number(cuota.valor), coincide: igual(cuota),\n  representante: fam.representante, estudiante: fam.estudiante,\n  tesorera_chat_id: String(config.tesorera_chat_id),\n  mensaje: `Recibimos tu comprobante por USD ${base.monto} (cuota de ${cuota.mes}). Está en revisión; te avisaremos cuando tesorería lo confirme.`,\n  mensaje_tesorera: `Nuevo pago por revisar\\nFamilia: ${fam.representante} (${fam.estudiante})\\nCuota: ${cuota.mes}, USD ${cuota.valor}\\nMonto leído: USD ${base.monto}${igual(cuota) ? ' (coincide)' : ' (OJO: no coincide con la cuota)'}\\nBanco: ${base.banco}\\nFecha: ${base.fecha}\\nReferencia: ${base.referencia}`,\n} }];\n"
+      },
+      "id": "3bde2500-586b-4a97-8034-6d874e634b9d",
+      "name": "Validar pago",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "83da4e11-eaf2-4a2d-a6c0-3036d8df0b38",
+              "leftValue": "={{ $json.resultado }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5139c581-1675-4448-8ad3-d04284124c7b",
+      "name": "¿Pago válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "pagos",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_pago": "={{ $json.id_pago }}",
+            "id_familia": "={{ $json.id_familia }}",
+            "id_cuota": "={{ $json.id_cuota }}",
+            "monto": "={{ $json.monto }}",
+            "fecha": "={{ $json.fecha }}",
+            "referencia": "={{ $json.referencia }}",
+            "banco": "={{ $json.banco }}",
+            "estado": "por verificar",
+            "chat_id": "={{ $json.chat_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_pago",
+              "displayName": "id_pago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id_familia",
+              "displayName": "id_familia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id_cuota",
+              "displayName": "id_cuota",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "monto",
+              "displayName": "monto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "referencia",
+              "displayName": "referencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "banco",
+              "displayName": "banco",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4c75d453-4e4e-4bf5-b75f-a4707fd977bf",
+      "name": "Guardar Pago",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2224,
+        336
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "cuotas",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_cuota": "={{ $('Validar pago').item.json.id_cuota }}",
+            "estado": "por verificar"
+          },
+          "matchingColumns": [
+            "id_cuota"
+          ],
+          "schema": [
+            {
+              "id": "id_cuota",
+              "displayName": "id_cuota",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "938c3878-80df-426a-889a-e89100120e00",
+      "name": "Cuota por verificar1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2416,
+        320
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Validar pago').item.json.chat_id }}",
+        "text": "={{ $('Validar pago').item.json.mensaje }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "81f822c0-b80d-4e3a-a400-62a66059f36d",
+      "name": "Avisar al padre",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2640,
+        288
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENCIAL_TELEGRAM>",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "<TELEGRAM_CHAT_ID_TESORERA>",
+        "text": "={{ $('Validar pago').item.json.mensaje_tesorera }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Aprobar",
+                    "additionalFields": {
+                      "callback_data": "=aprobar|{{ $('Validar pago').item.json.id_pago }}"
+                    }
+                  },
+                  {
+                    "text": "Rechazar",
+                    "additionalFields": {
+                      "callback_data": "=rechazar|{{ $('Validar pago').item.json.id_pago }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "80203871-9669-476c-b8bf-5b220f2ddebb",
+      "name": "Avisar a la tesorera",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2864,
+        304
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENCIAL_TELEGRAM>",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.mensaje }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "bdf7a8a7-bff7-4329-8671-b187bd91480e",
+      "name": "Responder problema",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2208,
+        528
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENCIAL_TELEGRAM>",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=Hola, soy el asistente de pagos del colegio. Para reportar un pago, envíame la foto del comprobante.\n\nTu número de chat es {{ $json.message.chat.id }} (tesorería lo usa para registrarte).",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5ac1a243-5951-4ffc-827a-8b6f742dbada",
+      "name": "Bienvenida",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        656
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENCIAL_TELEGRAM>",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch: ¿qué llegó?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch: ¿qué llegó?": {
+      "main": [
+        [
+          {
+            "node": "Leer botón",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar imagen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bienvenida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer botón": {
+      "main": [
+        [
+          {
+            "node": "Buscar pago",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar pago": {
+      "main": [
+        [
+          {
+            "node": "Preparar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar respuesta": {
+      "main": [
+        [
+          {
+            "node": "Responder al botón",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder al botón": {
+      "main": [
+        [
+          {
+            "node": "¿Procesar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Procesar?": {
+      "main": [
+        [
+          {
+            "node": "Actualizar pago",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar a la tesorera (ya procesado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar pago": {
+      "main": [
+        [
+          {
+            "node": "Actualizar cuota",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar cuota": {
+      "main": [
+        [
+          {
+            "node": "Confirmar al padre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar al padre": {
+      "main": [
+        [
+          {
+            "node": "Confirmar a la tesorera",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar imagen": {
+      "main": [
+        [
+          {
+            "node": "LLM lee comprobante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM lee comprobante": {
+      "main": [
+        [
+          {
+            "node": "Leer familias B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer familias B": {
+      "main": [
+        [
+          {
+            "node": "Leer cuotas B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer cuotas B": {
+      "main": [
+        [
+          {
+            "node": "Leer pagos B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer pagos B": {
+      "main": [
+        [
+          {
+            "node": "Leer config B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer config B": {
+      "main": [
+        [
+          {
+            "node": "Validar pago",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar pago": {
+      "main": [
+        [
+          {
+            "node": "¿Pago válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Pago válido?": {
+      "main": [
+        [
+          {
+            "node": "Guardar Pago",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder problema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar Pago": {
+      "main": [
+        [
+          {
+            "node": "Cuota por verificar1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cuota por verificar1": {
+      "main": [
+        [
+          {
+            "node": "Avisar al padre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar al padre": {
+      "main": [
+        [
+          {
+            "node": "Avisar a la tesorera",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  },
+  "nodeGroups": [],
+  "tags": []
+}

@@ -1,13 +1,14 @@
 # Trabajo previo
 
-No hay proyecto previo.
+No hay proyecto previo. Todo el código y los workflows se hicieron durante el hackathon.
 
-## Librerías y herramientas de terceros
+## Servicios y herramientas de terceros
 
-Se registrarán aquí a medida que se usen.
+| Servicio o herramienta | Licencia o condiciones | Uso |
+| --- | --- | --- |
+| n8n Cloud (nodos Telegram, Telegram Trigger, Google Sheets, HTTP Request, Code, Switch, If, Schedule, Webhook y Respond to Webhook) | Servicio de terceros | Orquestación de los workflows A, B y C |
+| Telegram Bot API | Servicio de terceros | Canal con las familias y con tesorería |
+| OpenAI API (`gpt-4o-mini`) | Servicio de terceros, de pago por uso | Lectura de comprobantes y redacción de recordatorios |
+| Google Sheets | Servicio de terceros | Base de datos (familias, cuotas, pagos y configuración) |
 
-| Librería o herramienta | Versión | Licencia | Uso |
-| --- | --- | --- | --- |
-| n8n Cloud (incluidos sus nodos de Telegram, Google Gemini y Code) | — | Servicio de terceros | Orquestación del flujo |
-| Telegram Bot API | — | Servicio de terceros | Canal de entrada y respuesta |
-| Google Gemini API (`gemini-3.5-flash-lite`) | — | Servicio de terceros, plan gratuito | Lectura de comprobantes |
+Los nodos de código usan solo JavaScript estándar y las funciones de n8n; no importan librerías externas.

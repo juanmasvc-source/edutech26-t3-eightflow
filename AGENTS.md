@@ -35,6 +35,7 @@ Tres workflows de n8n con Google Sheets como base, Telegram como canal y OpenAI 
 - Documentar solo lo que está en los JSON; no inventar nodos ni funcionalidad.
 - Commits pequeños, con mensajes descriptivos en español, hechos con la cuenta del integrante.
 - El pitch lo desarrolla el equipo: no escribas guion de pitch.
+- **Nadie hace commit directo a main. Todo cambio va en una rama y se integra por Pull Request con 1 aprobación. Merge con merge commit o rebase, NO squash, para conservar la autoría (rúbrica C3).**
 
 ## 5. Cómo sanear un workflow exportado antes de subirlo
 Reemplaza o quita, sin imprimir los valores originales:

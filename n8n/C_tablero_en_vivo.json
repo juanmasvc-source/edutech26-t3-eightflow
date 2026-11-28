@@ -1,0 +1,174 @@
+{
+  "name": "C - Tablero en vivo",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "<WEBHOOK_PATH_TABLERO>",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a0dd28b2-4373-478d-8e0e-065c7ef11187",
+      "name": "Abrir tablero (URL)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "familias",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "77720237-c5f3-452e-bd61-34466adaab4f",
+      "name": "Leer familias D",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "cuotas",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "4135503c-4d08-4c59-8fb8-fe8855a57be6",
+      "name": "Leer cuotas D",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENCIAL_GOOGLE_SHEETS>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Acepta 2026-10-03, 3/10/2026 o número de serie de Sheets\nconst parseFecha = (v) => {\n  if (typeof v === 'number') return new Date(Date.UTC(1899, 11, 30) + v * 86400000);\n  const s = String(v).trim();\n  let m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));\n  m = s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));\n  return new Date(NaN);\n};\n\n// Arma la página del tablero con semáforo a partir de las hojas familias y cuotas\nconst DIA = 86400000;\nconst ahora = new Date();\nconst hoy = Date.UTC(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());\nconst norm = v => String(v ?? '').trim().toLowerCase();\nconst esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst usd = n => 'USD ' + Math.round(n).toLocaleString('en-US');\nconst familias = $('Leer familias D').all().map(i => i.json);\nconst cuotas = $('Leer cuotas D').all().map(i => i.json);\n\nconst ESTADOS = {\n  pagada:     { nombre: 'Pagada',      color: '#2E9E5B', texto: '#FFFFFF', peso: 0 },\n  por_vencer: { nombre: 'Por vencer',  color: '#F2C14E', texto: '#3A2A00', peso: 1 },\n  revision:   { nombre: 'En revisión', color: '#2E6FD0', texto: '#FFFFFF', peso: 2 },\n  vencida:    { nombre: 'Vencida',     color: '#D64545', texto: '#FFFFFF', peso: 3 },\n};\nconst estadoDe = c => {\n  const e = norm(c.estado);\n  if (e === 'pagada') return 'pagada';\n  if (e === 'por verificar') return 'revision';\n  return (hoy - parseFecha(c.fecha_vence)) / DIA >= 1 ? 'vencida' : 'por_vencer';\n};\n\n// Totales por estado\nconst tot = {};\nfor (const k of Object.keys(ESTADOS)) tot[k] = { n: 0, monto: 0 };\nfor (const c of cuotas) { const k = estadoDe(c); tot[k].n++; tot[k].monto += Number(c.valor) || 0; }\nconst totalMonto = Object.values(tot).reduce((s, t) => s + t.monto, 0) || 1;\n\n// Meses en orden de vencimiento\nconst meses = [...new Map(cuotas.slice().sort((a, b) => parseFecha(a.fecha_vence) - parseFecha(b.fecha_vence))\n  .map(c => [norm(c.mes), c.mes])).values()];\n\n// Filas por familia en orden fijo (las de la demo quedan arriba y no saltan de lugar)\nconst filas = familias.map(f => {\n  const suyas = cuotas.filter(c => String(c.id_familia).trim() === String(f.id_familia).trim());\n  const celdas = meses.map(m => {\n    const c = suyas.find(x => norm(x.mes) === norm(m));\n    return c ? { k: estadoDe(c), valor: Number(c.valor) || 0 } : null;\n  });\n  const vencidas = celdas.filter(c => c && c.k === 'vencida').length;\n  const peor = Math.max(...celdas.filter(Boolean).map(c => ESTADOS[c.k].peso), 0);\n  const deuda = celdas.filter(c => c && (c.k === 'vencida')).reduce((s, c) => s + c.valor, 0);\n  return { f, celdas, vencidas, peor, deuda };\n}).sort((a, b) => String(a.f.id_familia).localeCompare(String(b.f.id_familia)));\n\nconst hora = ahora.toLocaleTimeString('es-EC', { timeZone: 'America/Guayaquil', hour: '2-digit', minute: '2-digit', second: '2-digit' });\nconst orden = ['vencida', 'revision', 'por_vencer', 'pagada'];\n\nconst kpis = orden.map(k => `\n  <div class=\"kpi\" style=\"border-top:8px solid ${ESTADOS[k].color}\">\n    <div class=\"kpi-name\"><span class=\"dot\" style=\"background:${ESTADOS[k].color}\"></span>${ESTADOS[k].nombre}</div>\n    <div class=\"kpi-val\">${usd(tot[k].monto)}</div>\n    <div class=\"kpi-sub\">${tot[k].n} cuotas</div>\n  </div>`).join('');\nconst barra = orden.map(k => `<div style=\"width:${(tot[k].monto / totalMonto * 100).toFixed(2)}%;background:${ESTADOS[k].color}\"></div>`).join('');\nconst cabecera = meses.map(m => `<th>${esc(m.charAt(0).toUpperCase() + m.slice(1))}</th>`).join('');\nconst cuerpo = filas.map(r => `\n  <tr>\n    <td class=\"fam\"><span class=\"dot\" style=\"background:${ESTADOS[orden.find(k => ESTADOS[k].peso === r.peor) || 'pagada'].color}\"></span><b>${esc(r.f.representante)}</b><br><small>${esc(r.f.estudiante)} · ${esc(r.f.curso)}</small></td>\n    ${r.celdas.map(c => c ? `<td><div class=\"cell\" style=\"background:${ESTADOS[c.k].color};color:${ESTADOS[c.k].texto}\">${ESTADOS[c.k].nombre}</div></td>` : '<td></td>').join('')}\n    <td class=\"deuda\">${r.deuda ? usd(r.deuda) : '—'}</td>\n  </tr>`).join('');\n\nconst html = `<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">\n<meta http-equiv=\"refresh\" content=\"5\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Pensión al Día · Tablero</title>\n<style>\n*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,Arial,sans-serif;background:#F4F6F9;color:#13233A}\nheader{background:#13233A;color:#F7F5F0;padding:22px 40px;display:flex;justify-content:space-between;align-items:center}\nh1{margin:0;font-size:28px}h1 span{color:#F2A541}.live{font-size:16px;color:#C3CFDF}.live b{color:#5BD08A}\nmain{padding:28px 40px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}\n.kpi{background:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 2px 8px rgba(19,35,58,.08)}\n.kpi-name{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}.kpi-val{font-size:34px;font-weight:800;margin-top:6px}.kpi-sub{color:#5A6A80;font-size:15px}\n.dot{display:inline-block;width:14px;height:14px;border-radius:7px;margin-right:6px;vertical-align:middle}\n.bar{display:flex;height:22px;border-radius:11px;overflow:hidden;margin:24px 0 8px}.bar div{height:100%}\n.legend{color:#5A6A80;font-size:14px;margin-bottom:20px}\ntable{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 6px}th{text-align:left;font-size:14px;color:#5A6A80;font-weight:700;padding:0 8px}\ntd{background:#fff;padding:8px}td:first-child{border-radius:12px 0 0 12px}td:last-child{border-radius:0 12px 12px 0}\n.fam{font-size:15px}.fam small{color:#5A6A80}.cell{border-radius:8px;padding:8px 6px;text-align:center;font-size:14px;font-weight:700}\n.deuda{text-align:right;font-weight:800;color:#D64545;width:12%}\n</style></head><body>\n<header><h1>Pensión al Día <span>· Cartera de pensiones</span></h1><div class=\"live\"><b>●</b> En vivo · actualizado ${hora}</div></header>\n<main>\n<div class=\"kpis\">${kpis}</div>\n<div class=\"bar\">${barra}</div>\n<div class=\"legend\">Proporción del valor de todas las cuotas del año lectivo, por estado.</div>\n<table><thead><tr><th style=\"width:30%\">Familia</th>${cabecera}<th style=\"text-align:right;width:12%\">Vencido</th></tr></thead><tbody>${cuerpo}</tbody></table>\n</main></body></html>`;\nreturn [{ json: { html } }];\n"
+      },
+      "id": "e29ad142-ff0f-40ec-a4dc-07e3fa63e862",
+      "name": "Armar tablero",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "84c4c63b-a66a-4a90-a776-0fdb5627ed2f",
+      "name": "Mostrar página",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Abrir tablero (URL)": {
+      "main": [
+        [
+          {
+            "node": "Leer familias D",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer familias D": {
+      "main": [
+        [
+          {
+            "node": "Leer cuotas D",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer cuotas D": {
+      "main": [
+        [
+          {
+            "node": "Armar tablero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar tablero": {
+      "main": [
+        [
+          {
+            "node": "Mostrar página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  },
+  "nodeGroups": [],
+  "tags": []
+}

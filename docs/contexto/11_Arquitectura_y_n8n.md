@@ -1,64 +1,55 @@
 # 11 · Arquitectura y n8n
 
-> **Estado: preliminar.** Solo contiene lo que se deduce de la idea base. Las decisiones técnicas concretas se toman al construir y se registran aquí; están listadas en "Pendiente".
+> **Estado: implementada en tres workflows** (`n8n/A_recordatorio_mensual.json`, `n8n/B_mensajes_entrantes.json`, `n8n/C_tablero_en_vivo.json`). Actualizado el sábado 28, 02:32. El diagrama completo está en `docs/arquitectura.md` y el paso a paso en el README.
 
-## 1. Flujo conceptual
-```
-Comprobante (imagen) + código de familia
-        |
-   Entrada: bot de Telegram + n8n
-        |
-   Modelo de visión (Gemini) -> monto, fecha, referencia, banco, titular, confianza
-        |
-   Validación con reglas contra la pensión pendiente
-        |
-  conciliado | revisión humana | rechazado
-        |
-   registro de pago / cola / aviso a la familia
-
-Cobranza adaptativa:
-  pensiones vencidas -> perfil por familia -> mensaje y acuerdo -> envío -> registro
-```
-
-## Canal de entrada decidido
-Telegram (bot con BotFather y nodos de n8n) en la demo; WhatsApp Business queda como escalabilidad con el mismo flujo.
-
-## Workflows
-| Workflow | Archivo | Nodos | Estado |
-| --- | --- | --- | --- |
-| WF1 Conciliación | `n8n/wf1_conciliacion.json` | Telegram Trigger, Get a file, Analyze an image (Gemini `gemini-3.5-flash-lite`), Code in JavaScript, Send a text message | Lectura probada con un comprobante sintético; sin reglas de verificación todavía |
-
-Plataforma: n8n Cloud.
-
-## Diagrama de flujo completo
-Diagrama: ver `docs/arquitectura.md` (Mermaid) en el repo.
-
-## 2. Qué verifica (de la idea base)
-| Verificación | Qué comprueba |
+## 1. Pila técnica
+| Parte | Tecnología |
 | --- | --- |
-| Monto | Coincide con lo adeudado (con beca aplicada) |
-| Referencia | No fue usada antes |
-| Duplicados | El mismo comprobante no se registra dos veces |
+| Orquestación | n8n Cloud |
+| Canal | Bot de Telegram (el del compañero que construyó los workflows, para la demo) |
+| Base de datos | Google Sheets: `familias`, `cuotas`, `pagos`, `config` |
+| IA | OpenAI Chat Completions vía HTTP Request, modelo `gpt-4o-mini` en 2 nodos |
+| Reglas | Nodos Code (JavaScript) |
+| Tablero | Webhook de n8n que devuelve HTML |
 
-Además se propone validar fecha, familia y nivel de confianza (ver Pendiente).
+## 2. Workflows
+| Workflow | Disparador | Flujo |
+| --- | --- | --- |
+| A · Recordatorio mensual | "Botón demo" (manual) o "Todos los días 8:00" + "¿Primer día hábil?" | Leer cuotas → Leer familias → Leer config → Calcular casos → LLM redacta mensaje → Enviar recordatorio |
+| B · Mensajes entrantes | Telegram Trigger (`message`, `callback_query`; descarga la foto en tamaño grande) | Switch "¿qué llegó?": **foto** → Preparar imagen → LLM lee comprobante → Leer familias/cuotas/pagos/config B → Validar pago → ¿Pago válido? → (sí) Guardar Pago → Cuota por verificar → Avisar al padre → Avisar a la tesorera (botones) / (no) Responder problema. **botón** → Leer botón → Buscar pago → Preparar respuesta → Responder al botón → ¿Procesar? → (sí) Actualizar pago → Actualizar cuota → Confirmar al padre → Confirmar a la tesorera / (no) Avisar a la tesorera (ya procesado). **otro** → Bienvenida |
+| C · Tablero en vivo | Webhook "Abrir tablero (URL)" | Leer familias D → Leer cuotas D → Armar tablero → Mostrar página |
 
-## 3. Reglas de diseño
-- El modelo de visión (Google Gemini, plan gratuito, nodo "Analyze image") **extrae**; las reglas **deciden**.
-- Ante duda, revisión humana. Nada se marca como pagado sin validar.
-- Montos, fechas y reglas de acuerdo salen de la base, no del modelo de lenguaje.
-- Cada decisión queda registrada.
+Los tres se exportaron con `active: false`.
 
-## 4. Datos disponibles
-Dataset del colegio ficticio (documento 08): estudiantes, pensiones, asistencia, notas, horarios y docentes. Perfil por familia a partir de pensiones y estudiantes (representante y beca).
+## 3. Qué verifica (nodo "Validar pago" de B)
+| Orden | Regla | Resultado si falla |
+| --- | --- | --- |
+| 1 | `es_comprobante`, monto distinto de 0 y referencia presentes | `no_legible` |
+| 2 | El `chat_id` del mensaje está en `familias` | `sin_familia` |
+| 3 | La referencia (sin espacios) no está en `pagos` | `repetido` |
+| 4 | La familia tiene cuotas `pendiente` | `sin_deuda` |
+| 5 | El monto coincide (±0.01) con una cuota pendiente | No bloquea: se usa la cuota más antigua y se marca `coincide: false` |
 
-## 5. Privacidad
-Datos sintéticos; códigos EST-### y REP-###. En una implementación real: consentimiento, retención mínima de imágenes y cifrado, a explicar en el README.
+Si todo pasa, `resultado: ok` y se genera `id_pago` = `P` + 7 dígitos del reloj.
 
-## 6. Pendiente
-- Pila técnica (almacenamiento, servicio de reglas, vista de revisión).
-- Workflows de n8n posteriores a WF1.
-- Esquema de datos y estructura de `src/`.
-- Variables de entorno de `.env.example`.
-- Generación de comprobantes sintéticos y casos de prueba.
-- Umbral de confianza.
+## 4. Casos de A ("Calcular casos")
+Se toma el máximo de días de atraso de las cuotas `pendiente` de cada familia con `chat_id`: más de 30 → `atraso_largo`; de 1 a 30 → `atraso_corto`; de −7 a 0 → `por_vencer`; si no, no se envía.
+
+## 5. Reglas de diseño
+- El LLM **extrae** o **redacta**; el código **filtra**; la tesorera **decide**.
+- Ninguna cuota pasa a `pagada` sin el botón Aprobar.
+- Montos, meses y datos de la cuenta salen de las hojas, no del modelo.
+
+## 6. Privacidad
+Datos sintéticos. Los JSON del repo están saneados: marcadores `<CREDENCIAL_GOOGLE_SHEETS>`, `<CREDENCIAL_OPENAI>`, `<CREDENCIAL_TELEGRAM>`, `<GOOGLE_SHEET_ID>`, `<TELEGRAM_CHAT_ID_TESORERA>` y `<WEBHOOK_PATH_TABLERO>`, sin `instanceId`, `versionId`, `id` ni `webhookId`. En una implementación real: consentimiento, retención mínima de imágenes y acceso restringido a la hoja y al tablero.
+
+## 7. Observaciones técnicas
+- A lee un documento de Google Sheets **distinto** del de B y C.
+- "Avisar a la tesorera" usa un chat fijo; "Validar pago" ya calcula `tesorera_chat_id` desde `config`, pero no se usa.
+- Si falla la llamada a OpenAI, la ejecución de B se detiene sin responder a la familia.
+- El tablero no tiene autenticación.
+
+## 8. Pendiente
 - Diagrama `docs/arquitectura.png`.
+- Pruebas de `gpt-4.1-nano` en los dos nodos HTTP.
+- Publicar (activar) los tres workflows antes de la demo.

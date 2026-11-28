@@ -1,5 +1,7 @@
 # Idea base v3 · Conciliación de comprobantes + cobranza adaptativa
 
+> **Documento histórico (sábado 28, 02:32).** La implementación real está en los workflows A, B y C de `n8n/` y se describe en los documentos 10 y 11. En particular, la IA del producto es OpenAI `gpt-4o-mini` (no Gemini) y la aprobación de pagos es siempre humana.
+
 > **Versión 3 (viernes 27 de noviembre de 2026, 19:45). Reemplaza a la v2 y al "Idea base" original.** Mantiene la idea original del equipo y añade el dashboard, el flujo completo, el canal Telegram y la entrevista realizada. Lo original está marcado como tal.
 
 ## 1. Idea original del equipo (se mantiene)

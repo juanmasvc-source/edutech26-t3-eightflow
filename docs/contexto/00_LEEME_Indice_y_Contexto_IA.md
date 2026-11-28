@@ -5,8 +5,8 @@
 ## Estado actual
 - Evento: viernes 27 y sábado 28 de noviembre de 2026, Quito (hora de Ecuador, UTC-5).
 - Fase: el hackathon está por comenzar o ya empezó; todo el contexto de esta carpeta asume que estamos dentro del evento.
-- Idea del equipo: **definida**. Conciliación de comprobantes de pago por visión + cobranza adaptativa para un colegio (ver documentos 10 al 13). Es la base de todo el hackathon. Canal de entrada de la demo: **Telegram** (WhatsApp queda como escalabilidad).
-- Repo: https://github.com/juanmasvc-source/edutech26-t3-eightflow (público). README y archivos obligatorios subidos. Entrevista a un mentor hecha.
+- Idea del equipo: **definida e implementada** en tres workflows de n8n (A recordatorio mensual, B mensajes entrantes, C tablero en vivo) con Google Sheets, Telegram y OpenAI `gpt-4o-mini` (ver documentos 10 al 13). Canal de la demo: **Telegram** (WhatsApp queda como escalabilidad).
+- Repo: https://github.com/juanmasvc-source/edutech26-t3-eightflow (público). README, archivos obligatorios y workflows en `n8n/`. Entrevista a un mentor hecha. Cambios por rama y Pull Request.
 
 ## Orden de lectura
 | Doc | Nombre | Para qué sirve |

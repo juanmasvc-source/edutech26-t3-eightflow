@@ -15,7 +15,7 @@ Un flujo en n8n que **cierra el ciclo completo del cobro escolar**: lee el compr
 **Evidencia en el dataset:** 1200 pensiones llegadas a vencimiento (sep 2025 a ene 2026); 74 vencidas por USD 12,108.25 en 56 familias; 83 pagos hechos después del día 10. El dataset muestra el problema pero **no prueba el dolor operativo**: falta evidencia de campo (sección 6).
 
 ## 3. Qué hace (idea base)
-- Lee el comprobante (monto, fecha, referencia) con un modelo de visión.
+- Lee el comprobante (monto, fecha, referencia) con un modelo de visión (Google Gemini).
 - Lo cruza con la pensión pendiente y la marca como pagada.
 - Si la confianza es baja, lo manda a un humano.
 - Para quienes no pagan, ajusta canal, momento y tono según el historial de cada familia y propone acuerdos de pago dentro de las reglas del colegio.
@@ -25,7 +25,7 @@ Un flujo en n8n que **cierra el ciclo completo del cobro escolar**: lee el compr
 ## 4. Expansión propuesta
 | Área | Aporte |
 | --- | --- |
-| Verificación explícita (C4) | El modelo de visión solo extrae; reglas deterministas validan monto, referencia y duplicados |
+| Verificación explícita (C4) | El modelo de visión (Google Gemini) solo extrae; reglas deterministas validan monto, referencia y duplicados |
 | Tres salidas | Conciliado automático, revisión humana con motivo claro, o rechazado con aviso a la familia |
 | Casos reales | Varios hermanos en una sola transferencia (comparten representante), pago parcial, pago de más y pago duplicado |
 | Cobranza por segmentos | Perfil por familia calculado de su historial (atrasos, vencidas, pagos tardíos, monto) |

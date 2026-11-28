@@ -6,7 +6,7 @@
 **Dolor real:** las familias mandan por WhatsApp la foto de la transferencia y alguien de secretaría la revisa a mano contra el estado de cuenta. Después persigue a los morosos con el mismo mensaje para todos.
 
 **Qué hace:**
-- Lee el comprobante (monto, fecha, referencia) con un modelo de visión.
+- Lee el comprobante (monto, fecha, referencia) con un modelo de visión (Google Gemini).
 - Lo cruza con la pensión pendiente y la marca como pagada.
 - Si la confianza es baja, lo manda a un humano.
 - Para los que no pagan, ajusta el canal, el momento y el tono según el historial de cada familia, y propone acuerdos de pago dentro de las reglas del colegio.
@@ -22,7 +22,7 @@
 | --- | --- |
 | Dashboard (nuevo) | Pantalla para tesorería, secretaría y dirección alimentada por lo que guardan los flujos |
 | Flujo completo definido | Flujo A (una familia paga) y Flujo B (una familia no paga), con pasos y salidas |
-| La IA lee, las reglas deciden | El modelo de visión solo extrae; reglas en código validan y deciden |
+| La IA lee, las reglas deciden | El modelo de visión (Google Gemini) solo extrae; reglas en código validan y deciden |
 | Tres salidas | Conciliado automático, revisión humana con motivo, o rechazado con aviso |
 | Casos reales | Varios hermanos en una sola transferencia, pago parcial, pago de más y duplicado |
 | Canal de entrada | **Telegram** en la demo (bot con BotFather y nodos de n8n, sin verificación de Meta). WhatsApp Business queda como escalabilidad con el mismo flujo; solo cambia la puerta de entrada |
@@ -36,7 +36,7 @@
 1. El representante envía la foto del comprobante por Telegram (WhatsApp en producción).
 2. n8n recibe la imagen y registra quién la envió.
 3. Identifica a la familia y busca sus pensiones pendientes.
-4. El modelo de visión lee monto, fecha, referencia, titular y confianza.
+4. El modelo de visión (Google Gemini) lee monto, fecha, referencia, titular y confianza.
 5. Reglas de verificación en código: monto con beca, referencia, duplicado, fecha, familia y confianza.
 6. Resultado: **todo cuadra** (registra el pago), **hay duda** (cola de revisión con el motivo) o **no es válido** (rechazado).
 7. Se avisa a la familia por el chat.

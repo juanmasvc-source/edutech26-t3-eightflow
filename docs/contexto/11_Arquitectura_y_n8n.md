@@ -8,7 +8,7 @@ Comprobante (imagen) + código de familia
         |
    Entrada: bot de Telegram + n8n
         |
-   Modelo de visión -> monto, fecha, referencia, confianza
+   Modelo de visión (Gemini) -> monto, fecha, referencia, banco, titular, confianza
         |
    Validación con reglas contra la pensión pendiente
         |
@@ -23,6 +23,13 @@ Cobranza adaptativa:
 ## Canal de entrada decidido
 Telegram (bot con BotFather y nodos de n8n) en la demo; WhatsApp Business queda como escalabilidad con el mismo flujo.
 
+## Workflows
+| Workflow | Archivo | Nodos | Estado |
+| --- | --- | --- | --- |
+| WF1 Conciliación | `n8n/wf1_conciliacion.json` | Telegram Trigger, Get a file, Analyze an image (Gemini `gemini-3.5-flash-lite`), Code in JavaScript, Send a text message | Lectura probada con un comprobante sintético; sin reglas de verificación todavía |
+
+Plataforma: n8n Cloud.
+
 ## Diagrama de flujo completo
 Diagrama: ver `docs/arquitectura.md` (Mermaid) en el repo.
 
@@ -36,7 +43,7 @@ Diagrama: ver `docs/arquitectura.md` (Mermaid) en el repo.
 Además se propone validar fecha, familia y nivel de confianza (ver Pendiente).
 
 ## 3. Reglas de diseño
-- El modelo de visión **extrae**; las reglas **deciden**.
+- El modelo de visión (Google Gemini, plan gratuito, nodo "Analyze image") **extrae**; las reglas **deciden**.
 - Ante duda, revisión humana. Nada se marca como pagado sin validar.
 - Montos, fechas y reglas de acuerdo salen de la base, no del modelo de lenguaje.
 - Cada decisión queda registrada.
@@ -49,7 +56,7 @@ Datos sintéticos; códigos EST-### y REP-###. En una implementación real: cons
 
 ## 6. Pendiente
 - Pila técnica (almacenamiento, servicio de reglas, vista de revisión).
-- Lista y nombres de los workflows de n8n.
+- Workflows de n8n posteriores a WF1.
 - Esquema de datos y estructura de `src/`.
 - Variables de entorno de `.env.example`.
 - Generación de comprobantes sintéticos y casos de prueba.

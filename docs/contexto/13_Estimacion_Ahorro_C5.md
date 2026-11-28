@@ -24,7 +24,7 @@
 - Minutos por caso que va a revisión humana.
 - Costo de la hora de secretaría.
 - Porción adicional de mora recuperada gracias a la cobranza adaptativa.
-- Costo de la solución (n8n y modelo de visión).
+- Costo de la solución (n8n y modelo de visión, hoy Google Gemini en plan gratuito).
 
 ## 4. Fuentes para esas variables
 - Entrevista de campo (documento 10, sección 6).

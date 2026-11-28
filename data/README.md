@@ -4,5 +4,6 @@
 
 - **Origen:** dataset ficticio de colegio de la organización del hackathon.
 - **Licencia:** CC0.
+- **Comprobantes de prueba:** el primer flujo se probó con un comprobante sintético.
 
 Las cifras principales del dataset están en la sección [Evidencia](../README.md#evidencia) del README.

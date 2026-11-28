@@ -33,7 +33,7 @@ flowchart TD
 
 | Parte | Hace | No hace |
 | --- | --- | --- |
-| Modelo de visión | Lee los datos del comprobante y reporta su confianza | No aprueba ni rechaza pagos |
+| Modelo de visión (Google Gemini) | Lee los datos del comprobante y reporta su confianza | No aprueba ni rechaza pagos |
 | Modelo de lenguaje | Redacta los mensajes de cobranza | No define montos, fechas ni acuerdos |
 | Reglas en código | Deciden el resultado de cada comprobante y si un acuerdo es válido | — |
 | Persona de tesorería | Resuelve los casos dudosos y los derivados de cobranza | — |

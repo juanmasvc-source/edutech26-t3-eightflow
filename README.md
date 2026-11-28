@@ -2,7 +2,7 @@
 
 **Hackathon EduTech Eight Academy · Track 3 · Equipo EightFlow**
 
-> 🚧 **Estado: en construcción.** Este documento describe el diseño que estamos implementando. Las funciones descritas todavía no están disponibles.
+> 🚧 **Estado: en construcción.** Ya existe un primer flujo ([WF1](n8n/wf1_conciliacion.json)) que recibe la foto por Telegram y lee el comprobante, probado con un comprobante sintético. Las reglas de verificación, el registro de pagos, la cobranza y el dashboard están pendientes. El resto de este documento describe el diseño que estamos implementando.
 
 Un flujo en n8n que lee el comprobante de transferencia que una familia envía por Telegram, lo concilia con la pensión pendiente y registra el pago. Si hay duda, el caso pasa a revisión humana. Además, hace cobranza adaptativa a las familias con pensiones vencidas y ofrece un dashboard para tesorería.
 
@@ -77,7 +77,7 @@ Cifras del dataset **ficticio** de colegio entregado por la organización (ver [
 
 1. La familia envía por Telegram una foto del comprobante.
 2. n8n recibe la imagen e identifica a la familia y sus pensiones pendientes.
-3. Un modelo de visión lee monto, fecha, referencia, titular y confianza.
+3. Un modelo de visión (Google Gemini) lee monto, fecha, referencia, banco, titular y confianza.
 4. Reglas en código validan:
 
    | Regla | Qué se revisa |
@@ -152,7 +152,9 @@ flowchart TD
 | --- | --- |
 | Orquestación | n8n |
 | Canal con la familia | Telegram |
-| Lectura de comprobantes y redacción de mensajes | Claude (Anthropic) |
+| Lectura de comprobantes | Google Gemini (plan gratuito, nodo de n8n "Analyze image") |
+| Redacción de mensajes de cobranza | _Pendiente de definir_ |
+| Asistente de construcción (fuera del flujo) | Claude (Anthropic) |
 | Decisiones | Reglas en código |
 | Almacenamiento | _Pendiente de definir_ |
 | Dashboard | _Pendiente de definir_ |
@@ -180,12 +182,12 @@ Comportamiento previsto en el diseño, aún por implementar y probar:
 - **Datos 100 % sintéticos:** no usamos información de personas reales.
 - **Cobranza solo al representante:** los mensajes de cobro no se dirigen a estudiantes.
 - **Menores:** los estudiantes no son destinatarios ni usuarios del flujo.
-- **Servicios externos:** el diseño envía la imagen del comprobante a la API de Anthropic y usa Telegram como canal. Un uso con datos reales requeriría revisar consentimiento y tratamiento de datos.
+- **Servicios externos:** la imagen del comprobante se envía a la API de Google Gemini y Telegram es el canal. Usamos el plan gratuito solo con datos sintéticos; un uso con datos reales requeriría revisar consentimiento, tratamiento de datos y las condiciones del plan del proveedor.
 - **Secretos:** las claves van en `.env`, que está excluido del repositorio. [.env.example](.env.example) contiene solo los nombres.
 
 ## Cómo correrlo
 
-_Pendiente._ Las instrucciones se publicarán cuando el flujo esté disponible en [n8n/](n8n/).
+_Instrucciones completas pendientes._ El primer flujo exportado está en [n8n/wf1_conciliacion.json](n8n/wf1_conciliacion.json); al importarlo en n8n hay que asignar credenciales propias de Telegram y Google Gemini.
 
 ## Escalabilidad
 

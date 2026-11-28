@@ -65,16 +65,11 @@ Cifras del dataset **ficticio** de colegio entregado por la organización (ver [
 
 ### Entrevista de campo
 
-> ⏳ **PENDIENTE.** Todavía no se ha completado; los campos se llenarán con las respuestas obtenidas.
-
-| Campo | Respuesta |
-| --- | --- |
-| Fecha | _Pendiente_ |
-| Persona entrevistada (código, sin nombre) | _Pendiente_ |
-| Cómo llega hoy un comprobante | _Pendiente_ |
-| Errores comunes | _Pendiente_ |
-| Cómo se cobra | _Pendiente_ |
-| Qué cambia en nuestra propuesta | _Pendiente_ |
+- **Entrevistado:** MENTOR-01, mentor del hackathon con experiencia en pagos y automatización (se omite el nombre por privacidad).
+- **Fecha:** viernes 27 de noviembre de 2026.
+- **Hallazgo principal:** el mentor ha presenciado de forma recurrente caos y problemas en los procesos del sector financiero, y considera que automatizarlos sería un gran alivio operativo.
+- **Qué cambia en nuestra propuesta:** respalda la decisión de automatizar de punta a punta la conciliación de pagos y mantener a una persona para los casos dudosos.
+- **Límite:** es una entrevista general al mentor, no a personal de un colegio; el dolor específico de secretaría escolar se validará con más entrevistas.
 
 ## Solución
 

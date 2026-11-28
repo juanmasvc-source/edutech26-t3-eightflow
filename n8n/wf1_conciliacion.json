@@ -1,0 +1,161 @@
+{
+  "name": "WF1 Conciliacion",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b9f9b42b-556d-4458-9356-61518f5b62b8",
+      "name": "Telegram Trigger",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Recibido. Estamos revisando tu comprobante.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "9b9e4792-8d30-471f-95c9-3b8d0ff5ec45",
+      "name": "Send a text message",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[$json.message.photo.length - 1].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6f69a1ac-a41f-472a-8eb7-842ce6f355c2",
+      "name": "Get a file",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "text": "Eres un lector de comprobantes de transferencia bancaria. Mira la\nimagen y devuelve SOLO un JSON valido, sin texto adicional ni\nbloques de codigo, con estas claves: monto (numero), fecha\n(AAAA-MM-DD), referencia (texto), banco (texto), titular (texto),\nconfianza (numero de 0 a 1 que indica que tan seguro estas de\nhaber leido bien). Si un dato no se ve o no estas seguro, ponlo\nen null y baja la confianza. Si la imagen no es un comprobante de\ntransferencia, devuelve {\"es_comprobante\": false}. No inventes\ndatos.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "941817d1-6e8d-4aba-a005-4e6d8c8f08fd",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = $json.content.parts[0].text;\nconst limpio = raw.trim().replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '').trim();\nconst chat_id = $('Telegram Trigger').item.json.message.chat.id;\n\nlet d;\ntry {\n  d = JSON.parse(limpio);\n} catch (e) {\n  return { json: { lectura_ok: false, error: 'JSON invalido', raw, chat_id } };\n}\n\nreturn {\n  json: {\n    lectura_ok: true,\n    es_comprobante: d.es_comprobante !== false,\n    monto: d.monto ?? null,\n    fecha: d.fecha ?? null,\n    referencia: d.referencia ?? null,\n    banco: d.banco ?? null,\n    titular: d.titular ?? null,\n    confianza: d.confianza ?? null,\n    chat_id\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "dd9aba17-f614-4ca5-bc98-859c1f97cb1d",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

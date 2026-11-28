@@ -39,4 +39,4 @@ Un punto de guardado es una versión que funciona y a la que se puede volver. Se
 3. Para volver a un punto: crear una rama desde el tag (`git checkout -b recuperar punto-01`) y abrir un Pull Request. No se reescribe `main`.
 4. El tag `entrega` es distinto: se crea una sola vez antes de las 14:00 y no se mueve.
 
-**Antes de las 14:00:** re-exportar los tres workflows, sanearlos (documento 11, sección 7), comprobar que no quedan secretos, fusionar y crear `punto-final` y luego `entrega` sobre el mismo commit.
+**Antes de las 14:00:** re-exportar los tres workflows, sanearlos (AGENTS.md, sección 5), comprobar que no quedan secretos, fusionar y crear `punto-final` y luego `entrega` sobre el mismo commit.

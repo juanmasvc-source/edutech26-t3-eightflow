@@ -12,6 +12,8 @@
 
 Columnas deducidas de los nodos de los workflows. Los nombres deben coincidir exactamente.
 
+**Relación entre hojas:** `familias`, `cuotas` y `pagos` se relacionan por la clave `id_familia`. Además, cada pago apunta a su cuota con `id_cuota`. `config` es una tabla clave-valor independiente.
+
 ### `familias`
 
 | Columna | Uso |

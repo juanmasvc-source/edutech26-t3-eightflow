@@ -12,6 +12,8 @@
 | Reglas | Nodos Code (JavaScript) |
 | Tablero | Webhook de n8n que devuelve HTML |
 
+Las hojas `familias`, `cuotas` y `pagos` se relacionan por la clave `id_familia`; cada pago apunta además a su cuota con `id_cuota`. `config` es clave-valor (esquema en `data/README.md`).
+
 ## 2. Workflows
 | Workflow | Disparador | Flujo |
 | --- | --- | --- |

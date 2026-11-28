@@ -5,8 +5,9 @@ Eres un agente de IA que ayuda al equipo **EightFlow** en el **Hackathon EduTech
 ## 1. Lee esto primero, en orden
 1. `docs/contexto/00_LEEME_Indice_y_Contexto_IA.md` (índice y reglas del contexto).
 2. `docs/contexto/14_Bitacora_de_Avance.md` (**estado actual, qué se hizo, decisiones, pendientes y siguiente paso exacto**).
-3. Según la tarea: reglas (02), rúbrica (03), track (04), repo y entrega (06), idea (10), arquitectura (11), plan (12), ahorro C5 (13), dataset (08).
-4. Para entender el flujo: `README.md` (sección Solución), `docs/arquitectura.md` y `data/README.md` (esquema de las hojas).
+3. `docs/contexto/15_Cambios_Descartes_y_Puntos_de_Guardado.md` (qué se cambió o descartó y cómo crear puntos de guardado). **Regla: antes de cambiar un workflow o un documento que funciona, deja un punto de guardado.**
+4. Según la tarea: reglas (02), rúbrica (03), track (04), repo y entrega (06), idea (10), arquitectura (11), plan (12), ahorro C5 (13), dataset (08).
+5. Para entender el flujo: `README.md` (sección Solución), `docs/arquitectura.md` y `data/README.md` (esquema de las hojas).
 
 Si algo no está en esos documentos o en los JSON de `n8n/`, dilo; no lo inventes.
 
@@ -23,7 +24,7 @@ Tres workflows de n8n con Google Sheets como base, Telegram como canal y OpenAI 
 | `docs/arquitectura.md` | Diagrama Mermaid y responsabilidades |
 | `data/README.md` | Origen de los datos y esquema de Google Sheets |
 | `AI_USAGE.md`, `PRIOR_WORK.md` | Declaraciones obligatorias |
-| `docs/contexto/` | Base de conocimiento del concurso y del proyecto |
+| `docs/contexto/` | Base de conocimiento del concurso y del proyecto (documentos 00 al 15) |
 
 ## 4. Reglas que no se pueden romper
 - Todo commit del proyecto debe ser posterior al viernes 27 de noviembre de 2026, 17:00 (hora de Ecuador).

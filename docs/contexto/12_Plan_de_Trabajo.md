@@ -8,6 +8,7 @@
 - Documentación del repo actualizada según los workflows.
 - Entrevista a un mentor realizada (documento 10).
 - **Forma de trabajo:** nadie hace commit directo a `main`; todo va en una rama y se integra por Pull Request (ver `AGENTS.md`).
+- **Puntos de guardado:** antes de cambiar un workflow o un documento que funciona, se deja un punto de guardado (copia en n8n o tag `punto-NN` en el repo). Detalle y lista de cambios y descartes en el documento 15. Primer tag: `punto-01`, sobre `main` tras fusionar el PR #1.
 - Regla permanente: todo commit del proyecto debe ser posterior al kick-off, y el tag `entrega` no se mueve después de las 14:00 del sábado.
 
 ## 2. Hitos fijos (documento 05)

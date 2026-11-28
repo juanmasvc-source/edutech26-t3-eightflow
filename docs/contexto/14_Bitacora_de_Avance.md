@@ -52,7 +52,8 @@ e) Antes de las 14:00: re-escanear secretos, re-exportar y sanear los workflows 
 | Repo | `edutech26-t3-eightflow`, público, en la cuenta de Juan Martín; los tres compañeros como colaboradores |
 | Integración | Solo por Pull Request con 1 aprobación; merge commit o rebase, no squash (conserva la autoría, C3). Ruleset `proteger-main` en GitHub |
 | Entrevista | Opcional según la organización; se hizo una a un mentor, como evidencia general |
-| Documentos | Los 00 al 14 son el contexto oficial; los pendientes están marcados en el 00 |
+| Documentos | Los 00 al 15 son el contexto oficial; los pendientes están marcados en el 00 |
+| Puntos de guardado | Antes de cambiar un workflow o un documento que funciona, se deja un punto de guardado (documento 15). En el repo, tags `punto-NN` tras cada fusión comprobada |
 
 ## 4. Pendiente
 - Los puntos a) a e) de "Siguiente paso exacto".

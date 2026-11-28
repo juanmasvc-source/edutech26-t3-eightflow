@@ -29,6 +29,7 @@
 | 12 | Plan_de_Trabajo | Reglas previas, hitos y criterios de hecho |
 | 13 | Estimacion_Ahorro_C5 | Qué exige C5 y datos verificados (pendiente de cifras) |
 | 14 | Bitacora_de_Avance | **Estado actual, qué se ha hecho, decisiones y pendientes (leer después de este índice)** |
+| 15 | Cambios_Descartes_y_Puntos_de_Guardado | Qué se cambió o descartó y por qué; regla de puntos de guardado antes de cambiar algo que funciona |
 
 ## Pendientes (requieren el proyecto más desarrollado)
 - Doc 10: datos de prueba y más evidencia de campo (la entrevista a un mentor ya está hecha).
@@ -37,7 +38,7 @@
 - Doc 13: estimación de ahorro con cifras (hoy solo datos verificados).
 - Descriptores de C6 de la rúbrica (no estaban en el material).
 
-Estado de versiones: **todos los documentos 00 al 14 son la versión oficial vigente** (viernes 27 de noviembre de 2026, 19:50).
+Estado de versiones: **todos los documentos 00 al 15 son la versión oficial vigente** (sábado 28 de noviembre de 2026; el 15 se añadió a las 02:45).
 
 ## Prioridades que se deducen de la rúbrica
 - **C2 (25 %) es el criterio más pesado:** el flujo principal debe correr en vivo de punta a punta. Si C2 es 1, el total no pasa de 60/100.
@@ -50,7 +51,7 @@ Estado de versiones: **todos los documentos 00 al 14 son la versión oficial vig
 Estoy en el Hackathon EduTech Eight Academy by n8n con mi
 equipo EightFlow (Track 3, soluciones comerciales y
 administrativas). Te adjunto documentos con el contexto
-verificado del concurso. Léelos en orden (00 al 14; el 14 es la bitácora con el estado actual). Usa
+verificado del concurso. Léelos en orden (00 al 15; el 14 es la bitácora con el estado actual y el 15 registra cambios y puntos de guardado). Usa
 solo ese contexto para reglas, rubrica y fechas; si algo no
 esta en los documentos, dimelo en vez de inventarlo. Nuestra
 idea esta en los documentos 10 al 13.

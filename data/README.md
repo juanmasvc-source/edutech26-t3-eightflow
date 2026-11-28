@@ -53,7 +53,7 @@ Formato clave-valor: dos columnas, `clave` y `valor`.
 | --- | --- |
 | `banco`, `cuenta`, `titular` | Datos de la cuenta del colegio que A incluye en los recordatorios |
 | `colegio` | Nombre (ficticio) del colegio para los recordatorios |
-| `tesorera_chat_id` | Chat de Telegram de la tesorera. B ya lo lee, pero el nodo "Avisar a la tesorera" aún usa un valor fijo (pendiente) |
+| `tesorera_chat_id` | Chat de Telegram de la tesorera. B lo lee, pero el aviso con botones llega a un chat fijo de Telegram que hace de panel de tesorería en la demo; es intencional y el valor no se publica (en el repo, `<TELEGRAM_CHAT_ID_TESORERA>`) |
 
 ## Cómo configurar la hoja
 

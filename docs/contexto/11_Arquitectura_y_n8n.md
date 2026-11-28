@@ -45,7 +45,7 @@ Datos sintéticos. Los JSON del repo están saneados: marcadores `<CREDENCIAL_GO
 
 ## 7. Observaciones técnicas
 - A lee un documento de Google Sheets **distinto** del de B y C.
-- "Avisar a la tesorera" usa un chat fijo; "Validar pago" ya calcula `tesorera_chat_id` desde `config`, pero no se usa.
+- El aviso con botones llega a un chat fijo de Telegram que hace de panel de tesorería en la demo; es intencional y el valor no se publica (en el repo, `<TELEGRAM_CHAT_ID_TESORERA>`).
 - Si falla la llamada a OpenAI, la ejecución de B se detiene sin responder a la familia.
 - El tablero no tiene autenticación.
 

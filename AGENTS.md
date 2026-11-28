@@ -43,7 +43,7 @@ Reemplaza o quita, sin imprimir los valores originales:
 | --- | --- |
 | `credentials.*.id` | `<CREDENCIAL_GOOGLE_SHEETS>`, `<CREDENCIAL_OPENAI>` o `<CREDENCIAL_TELEGRAM>` (deja el `name`) |
 | `documentId.value` de Google Sheets | `<GOOGLE_SHEET_ID>`; quita `cachedResultUrl` si aparece |
-| `chatId` con un número fijo | `<TELEGRAM_CHAT_ID_TESORERA>` |
+| `chatId` con un número fijo | `<TELEGRAM_CHAT_ID_TESORERA>` (es el nodo "Avisar a la tesorera" de B: el chat fijo es intencional, hace de panel de tesorería en la demo; no se cambia ni se marca como pendiente) |
 | `path` del nodo Webhook | `<WEBHOOK_PATH_TABLERO>` |
 | `meta.instanceId` | Cadena vacía |
 | `id`, `versionId`, `webhookId`, `pinData` | Eliminar |

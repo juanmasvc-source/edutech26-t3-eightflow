@@ -217,7 +217,7 @@ Comportamiento según los workflows exportados:
 - Un comprobante se asocia a **una sola cuota**: no cubre una transferencia que pague varias cuotas o a varios hermanos.
 - Si la tesorera aprueba un monto que no coincide, la cuota queda `pagada` igualmente; el aviso "no coincide" es la protección.
 - El tablero se abre con una URL sin autenticación.
-- En la exportación actual, el aviso a la tesorera usa un chat fijo (en el repo, `<TELEGRAM_CHAT_ID_TESORERA>`); está pendiente que use `tesorera_chat_id` de la hoja `config`, que el código ya lee.
+- El aviso con botones llega a un chat fijo de Telegram que hace de panel de tesorería en la demo; es intencional y el valor no se publica (en el repo, `<TELEGRAM_CHAT_ID_TESORERA>`).
 
 ## Privacidad
 
@@ -237,9 +237,9 @@ Requisitos: una cuenta de n8n (probado en n8n Cloud), un bot de Telegram creado 
 4. **Reemplaza los marcadores** en cada workflow:
    - `<GOOGLE_SHEET_ID>` en cada nodo de Google Sheets, por el ID de tu documento.
    - `<CREDENCIAL_GOOGLE_SHEETS>`, `<CREDENCIAL_OPENAI>` y `<CREDENCIAL_TELEGRAM>`, seleccionando tus credenciales en cada nodo.
-   - `<TELEGRAM_CHAT_ID_TESORERA>` en el nodo "Avisar a la tesorera" de B.
+   - `<TELEGRAM_CHAT_ID_TESORERA>` en el nodo "Avisar a la tesorera" de B, por el chat que hará de panel de tesorería.
    - `<WEBHOOK_PATH_TABLERO>` en el nodo "Abrir tablero (URL)" de C, por una ruta propia.
-5. **Registra los chats:** escribe al bot; la rama "otro" de B responde con tu número de chat. Ponlo en `familias.chat_id` (para una familia de prueba) o en `config.tesorera_chat_id` y en el nodo de la tesorera.
+5. **Registra los chats:** escribe al bot; la rama "otro" de B responde con tu número de chat. Ponlo en `familias.chat_id` (para una familia de prueba) o, para la tesorera, en el nodo "Avisar a la tesorera".
 6. **Activa** los workflows B y C. Abre la URL de producción del webhook de C para ver el tablero.
 7. **Prueba:** ejecuta A con el "Botón demo" y responde al recordatorio con la foto de un comprobante sintético.
 

@@ -10,12 +10,11 @@
 - **Forma de trabajo:** ramas y Pull Request; nadie hace commit directo a `main` (ver `AGENTS.md`).
 
 ## Siguiente paso exacto
-a) **Compañero:** en B, nodo "Avisar a la tesorera", reemplazar el chatId fijo por `{{ $('Validar pago').item.json.tesorera_chat_id }}` (viene de la hoja `config`, clave `tesorera_chat_id`).
-b) Confirmar si A debe leer el mismo documento de Google Sheets que B y C (hoy A usa otro) y unificar.
-c) Probar `gpt-4.1-nano` en los 2 nodos HTTP ("LLM lee comprobante" en B y "LLM redacta mensaje" en A) con 5–6 comprobantes sintéticos, incluso borrosos. Si falla, volver a `gpt-4o-mini` o evaluar `gpt-5-nano`. Actualizar `AI_USAGE.md` con el modelo final.
-d) Publicar (activar) los 3 workflows antes de la demo.
-e) Estimación de ahorro C5 con números reales (documento 13).
-f) Antes de las 14:00: re-escanear secretos, re-exportar y sanear los workflows (mismos marcadores que en `n8n/`), `docs/pitch.pdf` (lo hace el equipo), tag `entrega` en `main` y formulario de entrega.
+a) Confirmar si A debe leer el mismo documento de Google Sheets que B y C (hoy A usa otro) y unificar.
+b) Probar `gpt-4.1-nano` en los 2 nodos HTTP ("LLM lee comprobante" en B y "LLM redacta mensaje" en A) con 5–6 comprobantes sintéticos, incluso borrosos. Si falla, volver a `gpt-4o-mini` o evaluar `gpt-5-nano`. Actualizar `AI_USAGE.md` con el modelo final.
+c) Publicar (activar) los 3 workflows antes de la demo.
+d) Estimación de ahorro C5 con números reales (documento 13).
+e) Antes de las 14:00: re-escanear secretos, re-exportar y sanear los workflows (mismos marcadores que en `n8n/`), `docs/pitch.pdf` (lo hace el equipo), tag `entrega` en `main` y formulario de entrega.
 
 ## 2. Hecho hasta ahora
 | Hora | Avance |
@@ -48,6 +47,7 @@ f) Antes de las 14:00: re-escanear secretos, re-exportar y sanear los workflows 
 | IA en el producto | OpenAI `gpt-4o-mini` vía HTTP Request (lectura de comprobantes y redacción); reemplaza a Gemini |
 | IA para construir | Claude Code |
 | Aprobación de pagos | Siempre humana, con botones Aprobar/Rechazar en Telegram |
+| Panel de tesorería | El aviso con botones llega a un chat fijo de Telegram que hace de panel de tesorería en la demo; es intencional y el valor no se publica (en el repo, `<TELEGRAM_CHAT_ID_TESORERA>`). No se cambia |
 | Dashboard | Tablero en vivo de solo lectura (C) |
 | Repo | `edutech26-t3-eightflow`, público, en la cuenta de Juan Martín; los tres compañeros como colaboradores |
 | Integración | Solo por Pull Request con 1 aprobación; merge commit o rebase, no squash (conserva la autoría, C3). Ruleset `proteger-main` en GitHub |
@@ -55,7 +55,7 @@ f) Antes de las 14:00: re-escanear secretos, re-exportar y sanear los workflows 
 | Documentos | Los 00 al 14 son el contexto oficial; los pendientes están marcados en el 00 |
 
 ## 4. Pendiente
-- Los puntos a) a f) de "Siguiente paso exacto".
+- Los puntos a) a e) de "Siguiente paso exacto".
 - `docs/arquitectura.png`.
 - Commits de los demás integrantes con sus cuentas (C3).
 - Reparto de tareas por integrante.

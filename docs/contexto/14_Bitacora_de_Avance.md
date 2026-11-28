@@ -35,6 +35,7 @@ f) Antes de las 14:00: re-escanear secretos, re-exportar y sanear los workflows 
 | Vie 22:24 | Bot de Telegram conectado a n8n Cloud; WF1 (lectura con Gemini) probado con un comprobante sintético. **Descartado después** |
 | Sáb 02:13 | Un compañero exportó los workflows A, B y C, construidos con Claude Code: Google Sheets (familias, cuotas, pagos, config), su bot de Telegram y OpenAI `gpt-4o-mini` vía HTTP Request. Reemplazan a WF1 |
 | Sáb 02:32 | Revisión de seguridad de A, B y C (sin tokens ni claves); copias saneadas en `n8n/`; WF1 eliminado; README, arquitectura, `AI_USAGE.md`, `PRIOR_WORK.md`, `.env.example`, `data/README.md` y documentos 10 a 13 actualizados. Todo en la rama `feat/workflows-n8n` |
+| Sáb 02:32 | Regla "solo por Pull Request" en `AGENTS.md`; ruleset `proteger-main` activo en GitHub (impide borrar `main` y hacer force push, y exige PR con 1 aprobación; los admins pueden saltárselo; no afecta a los tags). Pull Request abierto de `feat/workflows-n8n` hacia `main` |
 
 ## 3. Decisiones tomadas
 | Decisión | Detalle |
@@ -49,6 +50,7 @@ f) Antes de las 14:00: re-escanear secretos, re-exportar y sanear los workflows 
 | Aprobación de pagos | Siempre humana, con botones Aprobar/Rechazar en Telegram |
 | Dashboard | Tablero en vivo de solo lectura (C) |
 | Repo | `edutech26-t3-eightflow`, público, en la cuenta de Juan Martín; los tres compañeros como colaboradores |
+| Integración | Solo por Pull Request con 1 aprobación; merge commit o rebase, no squash (conserva la autoría, C3). Ruleset `proteger-main` en GitHub |
 | Entrevista | Opcional según la organización; se hizo una a un mentor, como evidencia general |
 | Documentos | Los 00 al 14 son el contexto oficial; los pendientes están marcados en el 00 |
 
